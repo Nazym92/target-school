@@ -56,19 +56,13 @@ function checkViewContent() {
 }
 window.addEventListener('scroll', checkViewContent, { passive: true });
 
-// Пиксель Meta: нажатие на любую кнопку WhatsApp — отдельное событие на КАЖДОЕ нажатие
-// (сработает для всех ссылок на wa.me, если позже добавим ещё кнопки WhatsApp)
+// Пиксель Meta: «написали whats app» — нажали кнопку WhatsApp
+// Срабатывает отдельно на КАЖДОЕ нажатие любой кнопки WhatsApp (все ссылки на wa.me)
 document.addEventListener('click', e => {
   const wa = e.target.closest('a[href*="wa.me"]');
   if (wa && window.fbq) {
-    fbq('trackCustom', 'Нажали WhatsApp', { button: wa.textContent.trim() });
+    fbq('trackCustom', 'написали whats app', { button: wa.textContent.trim() });
   }
-});
-
-// Пиксель Meta: бывшее событие Contact, переименовано в «заявка с сайта клод»
-// (срабатывает, когда после заявки нажали «Написать в WhatsApp»)
-document.getElementById('thanks-wa').addEventListener('click', () => {
-  if (window.fbq) fbq('trackCustom', 'заявка с сайта клод');
 });
 
 // Закрыть окно
@@ -122,8 +116,8 @@ form.addEventListener('submit', async e => {
     form.reset();
     form.style.display = 'none';
     thanks.style.display = 'block';
-    // событие для пикселя Meta (сработает, если пиксель установлен)
-    if (window.fbq) fbq('track', 'Lead');
+    // Пиксель Meta: «заявка с сайта клод» — клиент отправил форму заявки
+    if (window.fbq) fbq('trackCustom', 'заявка с сайта клод');
   } catch (err) {
     formError.style.display = 'block';
   } finally {

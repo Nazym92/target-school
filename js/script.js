@@ -56,9 +56,19 @@ function checkViewContent() {
 }
 window.addEventListener('scroll', checkViewContent, { passive: true });
 
-// Пиксель Meta: Contact — нажал «Написать в WhatsApp» после заявки
+// Пиксель Meta: нажатие на любую кнопку WhatsApp — отдельное событие на КАЖДОЕ нажатие
+// (сработает для всех ссылок на wa.me, если позже добавим ещё кнопки WhatsApp)
+document.addEventListener('click', e => {
+  const wa = e.target.closest('a[href*="wa.me"]');
+  if (wa && window.fbq) {
+    fbq('trackCustom', 'Нажали WhatsApp', { button: wa.textContent.trim() });
+  }
+});
+
+// Пиксель Meta: бывшее событие Contact, переименовано в «заявка с сайта клод»
+// (срабатывает, когда после заявки нажали «Написать в WhatsApp»)
 document.getElementById('thanks-wa').addEventListener('click', () => {
-  if (window.fbq) fbq('track', 'Contact');
+  if (window.fbq) fbq('trackCustom', 'заявка с сайта клод');
 });
 
 // Закрыть окно

@@ -43,6 +43,24 @@ document.querySelectorAll('[data-lead]').forEach(btn => {
   });
 });
 
+// Пиксель Meta: ViewContent — человек долистал до программы курса или тарифов (один раз)
+function checkViewContent() {
+  const reached = ['program', 'tariffs'].some(id => {
+    const el = document.getElementById(id);
+    return el && el.getBoundingClientRect().top < window.innerHeight * 0.7;
+  });
+  if (reached) {
+    if (window.fbq) fbq('track', 'ViewContent');
+    window.removeEventListener('scroll', checkViewContent);
+  }
+}
+window.addEventListener('scroll', checkViewContent, { passive: true });
+
+// Пиксель Meta: Contact — нажал «Написать в WhatsApp» после заявки
+document.getElementById('thanks-wa').addEventListener('click', () => {
+  if (window.fbq) fbq('track', 'Contact');
+});
+
 // Закрыть окно
 function closeModal() {
   modal.classList.remove('open');
